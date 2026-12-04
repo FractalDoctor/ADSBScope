@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADS-B Scope - A Display For Your Home ADS-B Receiver</title>
+    <style>
+        @font-face { font-family: "B612 Mono"; src: url("fonts/B612Mono-Regular.ttf") format("truetype"); font-weight: 400; }
+        @font-face { font-family: "B612 Mono"; src: url("fonts/B612Mono-Bold.ttf") format("truetype"); font-weight: 700; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #121417;
+            color: #F0F2F5;
+            font-family: "B612 Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            padding: 48px 20px;
+            min-height: 100vh;
+        }
+        main { max-width: 720px; margin: 0 auto; }
+        header { text-align: center; padding-bottom: 28px; }
+        .icon { width: 112px; height: 112px; border-radius: 25px; border: 1px solid #3A4048; }
+        h1 { font-size: 30px; font-weight: 700; padding-top: 18px; }
+        .tagline { color: #9EA6AD; font-size: 14px; padding-top: 4px; }
+        .chips { padding-top: 14px; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+        .chips span { margin: 0 8px; }
+        h2 {
+            color: #9EA6AD; font-size: 13px; font-weight: 700; letter-spacing: 1px;
+            text-transform: uppercase; padding: 28px 0 8px 0;
+            display: flex; align-items: center; gap: 10px;
+        }
+        h2::after { content: ""; flex: 1; height: 1px; background: #3A4048; }
+        p, li { color: #F0F2F5; padding: 4px 0; }
+        ul { list-style: none; }
+        ul li { padding-left: 22px; position: relative; }
+        ul li::before { content: ""; width: 9px; height: 9px; background: #59E673; position: absolute; left: 2px; top: 12px; }
+        a { color: #59E673; }
+        code { color: #59E673; font-family: inherit; }
+        .card { background: #1C2026; border: 1px solid #3A4048; border-radius: 14px; padding: 8px 24px 20px 24px; margin-top: 20px; }
+        .caution { color: #FFC226; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; font-size: 13px; padding-top: 16px; }
+        .links { text-align: center; padding-top: 32px; font-size: 14px; }
+        .links a { margin: 0 14px; text-decoration: none; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<main>
+
+<header>
+    <img class="icon" src="icon.png" alt="ADS-B Scope app icon, a green antenna mast sending signal arcs up to a white airliner on a dark background">
+    <h1>ADS-B Scope</h1>
+    <div class="tagline">A display for your home ADS-B receiver, for iPhone and iPad</div>
+    <div class="chips">
+        <span style="color: #59E673">LIVE</span>
+        <span style="color: #FF6B5E">7700</span>
+        <span style="color: #C2B280">MIL</span>
+        <span style="color: #8FB8FF">VFR</span>
+    </div>
+</header>
+
+<div class="card">
+<p>If you run an ADS-B receiver at home, a Raspberry Pi feeding FlightAware, Flightradar24 or ADS-B Exchange, its picture of the sky lives in a web page that was never meant for a phone. ADS-B Scope is a native display for it. It reads your receiver&#8217;s own aircraft feed over your home network and shows every aircraft it hears on a live map, with alerts for the aircraft you care about, a searchable log of everything heard, local SIGMETs, and a range rose of how far your antenna reaches.</p>
+<p>Use it to test a new antenna, to see what just flew over the house, or to leave a phone on the desk as a window on the sky.</p>
+
+<h2>Works With Your Receiver</h2>
+<ul>
+    <li>Reads the <code>aircraft.json</code> feed written by the dump1090 family of decoders, dump1090-fa, readsb and the tar1090 front end, which covers PiAware and most Raspberry Pi feeder setups</li>
+    <li>Type your receiver&#8217;s address, with a port if it needs one, and the app finds the feed on the paths those decoders use, or paste the full address of its <code>aircraft.json</code></li>
+    <li>Keep several receivers and switch between them</li>
+    <li>Polled once a second while the app is open</li>
+    <li>Where the receiver publishes its position, the map and the distances centre on it</li>
+    <li>Where the receiver serves its own aircraft database, as dump1090-fa does, registration and type are filled in from it</li>
+</ul>
+
+<h2>The Map</h2>
+<ul>
+    <li>Every aircraft drawn as a true-to-scale plan-view silhouette, chosen by its type from a table of 2,857 type designators, else by the size class it broadcasts: light aircraft, regional jets, narrowbodies, widebodies, four-engined jets, turboprops, helicopters, gliders, balloons and drones</li>
+    <li>Each silhouette turned to its track, with a trail of where it has been, 1 to 30 minutes long</li>
+    <li>Labels with callsign and altitude, in flight levels from FL100 or in feet or metres, placed so no label ever covers another label or an aircraft, however busy the sky</li>
+    <li>Emergencies in red, military in khaki where the receiver&#8217;s database marks them, VFR traffic squawking 7000 or 1200 in light blue</li>
+    <li>Standard or satellite imagery</li>
+    <li>Tap any aircraft for its detail</li>
+    <li>Up to 2,000 aircraft, nearest first, with 500 by default, more than any single receiver is known to hear at once</li>
+</ul>
+
+<h2>Every Aircraft</h2>
+<ul>
+    <li>A list of everything heard, nearest first, with its silhouette, type, registration, squawk, altitude, and distance and bearing from your receiver</li>
+    <li>The operator named from the callsign, from the US Federal Aviation Administration&#8217;s table of 6,243 airline and operator designators, with company, radio callsign and country</li>
+    <li>The detail: callsign, operator, registration, type, altitude, ground speed, track, climb or descent, squawk, signal strength, message count, and whether the position came from ADS-B, multilateration or TIS-B</li>
+    <li>Where the aircraft sends them, what the crew has set: selected altitude and heading, the flight management system&#8217;s altitude, the autopilot modes and the pressure setting</li>
+    <li>Indicated and true airspeed, Mach, bank and turn rate, and the wind and temperature at the aircraft</li>
+    <li>The quality of its position: ADS-B version, NIC, NACp and SIL</li>
+    <li>Coloured after the FAA&#8217;s flight-deck display conventions, current values in white and selected values in green, with caution in amber</li>
+</ul>
+
+<h2>Closest Approach</h2>
+<p>For every moving aircraft, where it will pass nearest your receiver if it holds its course: how close, how soon, in which direction and at what height, levelling off at the altitude the crew has selected.</p>
+
+<h2>Filters</h2>
+<ul>
+    <li>Show only what you want on the map and the list</li>
+    <li>An altitude band, and aircraft on the ground hidden</li>
+    <li>By kind: light, small, large, heavy, high performance, rotorcraft</li>
+    <li>By position source: ADS-B, MLAT or TIS-B</li>
+    <li>By the callsigns, registrations, types and squawks you name, as beginnings, so <code>RYR</code> finds every Ryanair flight</li>
+    <li>Military only</li>
+    <li>Emergencies, watched aircraft and the aircraft you have open always show</li>
+</ul>
+
+<h2>Watch And Alerts</h2>
+<ul>
+    <li>Watch any aircraft by ICAO address, registration, callsign or type, or star it from its detail</li>
+    <li>A callsign watches as a beginning, so <code>RYR</code> watches every Ryanair flight</li>
+    <li>Emergency squawks, 7500, 7600 and 7700, and any declared emergency, alert on their own</li>
+    <li>Proximity alerts for anything airborne near you, within 1 to 10 nautical miles and below 1,000 to 10,000 feet, so a low helicopter or approach over the house raises one</li>
+    <li>One alert per sighting, and another only after half an hour unheard</li>
+    <li>A notification for each, and a history of the last 500</li>
+    <li>Watched aircraft ringed in amber on the map and starred in the list</li>
+    <li>Alerts arrive while the app is open</li>
+</ul>
+
+<h2>The Log</h2>
+<ul>
+    <li>Every aircraft your receiver hears live, logged one entry per sighting</li>
+    <li>Each entry keeps every callsign given, registration, type, operator, every squawk set, first and last heard, closest distance, lowest and highest altitude, and strongest signal</li>
+    <li>Listed by day, with the emergencies and military aircraft of each day called out</li>
+    <li>Each day opens on its summary: the busiest hour, and the top operators and types</li>
+    <li>Its own filter, by how recent, how close, callsign, registration, address, type, military or emergency</li>
+    <li>Export what the filter shows as CSV, a day or the whole log</li>
+    <li>The newest 20,000 sightings kept on your phone</li>
+</ul>
+
+<h2>Local SIGMETs</h2>
+<ul>
+    <li>Turn on the SIGMET layer and the official warnings of thunderstorms, turbulence, icing and volcanic ash are drawn over your patch of sky, out to the furthest aircraft you hear</li>
+    <li>Any aircraft inside a warning&#8217;s area and between its levels is ringed in the hazard&#8217;s colour</li>
+    <li>Tap an area for the decoded warning: hazard, levels, validity in UTC and local time, movement, issuing office and the raw bulletin</li>
+    <li>Refreshed every five minutes while the app is open, and kept for a cold start offline</li>
+</ul>
+
+<h2>Range Rose</h2>
+<p>An optional rose of the furthest your receiver has heard in each 10&#176; sector, built while you watch and kept for each receiver, so you can see what an antenna move or a new filter really did. A sector never heard on shows as a gap, and a decoding error far beyond the horizon is refused rather than spiking a sector for good.</p>
+
+<h2>Record And Replay</h2>
+<ul>
+    <li>Record your live feed and replay it at 1&#215;, 2&#215; or 10&#215;, with pause and a position slider</li>
+    <li>Import a recording made elsewhere through the Files app or the share sheet</li>
+    <li>Share a recording with another feeder or attach one to a bug report</li>
+    <li>Recordings sit in the Files app, under ADS-B Scope</li>
+</ul>
+
+<h2>Share</h2>
+<p>Share any aircraft as an image card, a dark map of its track with its silhouette and details, together with a text summary. Its distance and bearing from your receiver are included unless you turn them off. Your receiver&#8217;s own position is never shared.</p>
+
+<h2>Try It Without A Receiver</h2>
+<p>Sample data is on from the start: a recorded demo receiver plays eighteen minutes of traffic round Shannon Airport, Ireland, with an emergency diversion, a military transit and a rescue helicopter, and the Log holds a sample day. Turn the sample data off in Settings once your own receiver is set up. It shows whenever no receiver is set up.</p>
+
+<h2>iPhone And iPad</h2>
+<ul>
+    <li>Universal &mdash; on iPad the aircraft&#8217;s detail sits beside the map, the chosen aircraft beside the list and the chosen day beside the log</li>
+    <li>Works on iPhone Duo, open or closed</li>
+    <li>Aviation, metric or imperial units, set from your region and changed in Settings</li>
+    <li>Set in B612, the typeface made for Airbus cockpit displays</li>
+    <li>No account, no ads, no subscription and no tracking</li>
+</ul>
+
+<h2>Data Sources</h2>
+<p>Every aircraft comes from your own receiver and the aircraft database it holds. The app never looks aircraft up on the internet. Airline operators come from the US Federal Aviation Administration&#8217;s Order JO 7340.2, and SIGMETs from <a href="https://aviationweather.gov" target="_blank" rel="noopener">AviationWeather.gov</a>, NOAA&#8217;s Aviation Weather Center, both US government works in the public domain. Aircraft type families come from <a href="https://github.com/vradarserver/standing-data" target="_blank" rel="noopener">Virtual Radar Server&#8217;s standing data</a>, also in the public domain. ADS-B Scope is not affiliated with or endorsed by the FAA, NOAA, FlightAware, Flightradar24 or ADS-B Exchange.</p>
+<p class="caution">Not for navigation</p>
+<p>ADS-B Scope is for enthusiasts, feeders and spotters. It is not for navigation, traffic avoidance or any use in flight.</p>
+
+<h2>Support</h2>
+<p>Have a question, a problem, or an idea? Reach us here:</p>
+<ul>
+    <li><a href="https://github.com/FractalDoctor/ADSBScope/issues/new?labels=question" target="_blank" rel="noopener">Ask a question</a>, help with using ADS-B Scope</li>
+    <li><a href="https://github.com/FractalDoctor/ADSBScope/issues/new?labels=bug" target="_blank" rel="noopener">Report a bug</a>, something isn&#8217;t working</li>
+    <li><a href="https://github.com/FractalDoctor/ADSBScope/issues/new?labels=enhancement" target="_blank" rel="noopener">Request a feature</a>, suggest an improvement</li>
+</ul>
+<p>If the app cannot find your receiver, tell us which decoder it runs and the address you can open its map at in a browser, and attach a short recording if you can.</p>
+<p>You can also browse <a href="https://github.com/FractalDoctor/ADSBScope/issues" target="_blank" rel="noopener">existing issues</a> to see whether your question has been answered.</p>
+</div>
+
+<div class="links">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="https://github.com/FractalDoctor/ADSBScope/issues">Support &amp; Issues</a>
+</div>
+
+</main>
+</body>
+</html>
